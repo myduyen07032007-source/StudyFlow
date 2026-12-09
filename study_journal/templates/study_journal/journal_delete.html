@@ -1,0 +1,130 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Xóa nhật ký - StudyFlow
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .delete-container {
+        max-width: 550px;
+        margin: 65px auto;
+    }
+
+    .confirm-card {
+        background: white;
+        padding: 35px 28px;
+        border: 1px solid #fee2e2;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .warning-icon {
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #fee2e2;
+        color: #dc2626;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .confirm-card h1 {
+        color: #dc2626;
+        font-size: 24px;
+        margin-bottom: 16px;
+    }
+
+    .confirm-card p {
+        color: #64748b;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .warning-text {
+        color: #dc2626 !important;
+        font-weight: 600;
+        margin-top: 12px;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .delete-button,
+    .cancel-button {
+        padding: 11px 19px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .delete-button {
+        background: #dc2626;
+        color: white;
+    }
+
+    .delete-button:hover {
+        background: #b91c1c;
+    }
+
+    .cancel-button {
+        background: #e2e8f0;
+        color: #475569;
+    }
+</style>
+
+<div class="delete-container">
+
+    <div class="confirm-card">
+
+        <div class="warning-icon">!</div>
+
+        <h1>Xác nhận xóa nhật ký</h1>
+
+        <p>
+            Bạn có chắc chắn muốn xóa nhật ký học tập ngày
+            <strong>{{ journal.study_date|date:"d/m/Y" }}</strong>
+            không?
+        </p>
+
+        <p class="warning-text">
+            Lưu ý: Nhật ký đã xóa sẽ không thể khôi phục.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="actions">
+
+                <button type="submit" class="delete-button">
+                    Xác nhận xóa
+                </button>
+
+                <a href="{% url 'journal_list' %}" class="cancel-button">
+                    Hủy
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,344 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Nhật ký học tập - StudyFlow{% endblock %}
+
+{% block content %}
+
+<style>
+    .journal-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .journal-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .journal-card h2 {
+        color: #1e40af;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .error-message {
+        color: #dc2626;
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        margin-top: 20px;
+        padding: 11px 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .btn-filter {
+        padding: 10px 18px;
+        background: #1e40af;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .journal-item {
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .journal-item h3 {
+        color: #1e40af;
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .journal-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .journal-tag {
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .journal-content {
+        color: #374151;
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .journal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .journal-actions a {
+        text-decoration: none;
+        padding: 7px 13px;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .btn-edit {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #6b7280;
+        padding: 30px 10px;
+    }
+
+    @media (max-width: 650px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+    }
+</style>
+
+<div class="journal-container">
+
+    <div class="page-header">
+        <h1>Nhật ký học tập</h1>
+        <p>Ghi lại quá trình học tập và theo dõi mức độ hiểu bài của bạn.</p>
+    </div>
+
+    <div class="journal-card">
+        <h2>Thêm nhật ký học tập</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="{{ form.study_date.id_for_label }}">Ngày học</label>
+                    {{ form.study_date }}
+                    {% for error in form.study_date.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.subject.id_for_label }}">Môn học</label>
+                    {{ form.subject }}
+                    {% for error in form.subject.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.duration.id_for_label }}">Thời lượng học (phút)</label>
+                    {{ form.duration }}
+                    {% for error in form.duration.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.understanding.id_for_label }}">Mức độ hiểu bài</label>
+                    {{ form.understanding }}
+                    {% for error in form.understanding.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.content.id_for_label }}">Nội dung đã học</label>
+                    {{ form.content }}
+                    {% for error in form.content.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.difficulty.id_for_label }}">Khó khăn gặp phải</label>
+                    {{ form.difficulty }}
+                    {% for error in form.difficulty.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <button type="submit" class="btn-primary">
+                + Lưu nhật ký
+            </button>
+        </form>
+    </div>
+
+    <div class="journal-card">
+        <h2>Lịch sử học tập</h2>
+
+        <form method="GET" class="filter-form">
+            <input
+                type="text"
+                name="keyword"
+                class="form-control"
+                placeholder="Tìm kiếm nội dung học tập..."
+                value="{{ keyword }}"
+            >
+
+            <select name="subject" class="form-control">
+                <option value="">Tất cả môn học</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}"
+                        {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                        {{ subject.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-filter">Tìm kiếm</button>
+        </form>
+
+        {% for journal in journals %}
+            <div class="journal-item">
+
+                <h3>{{ journal.subject.name|default:"Chưa phân loại môn học" }}</h3>
+
+                <div class="journal-info">
+                    <span class="journal-tag">
+                        Ngày học: {{ journal.study_date|date:"d/m/Y" }}
+                    </span>
+
+                    <span class="journal-tag">
+                        Thời lượng: {{ journal.duration }} phút
+                    </span>
+
+                    <span class="journal-tag">
+                        Mức độ hiểu bài: {{ journal.get_understanding_display }}
+                    </span>
+                </div>
+
+                <div class="journal-content">
+                    <strong>Nội dung đã học:</strong>
+                    <p>{{ journal.content }}</p>
+
+                    {% if journal.difficulty %}
+                        <strong>Khó khăn gặp phải:</strong>
+                        <p>{{ journal.difficulty }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="journal-actions">
+                    <a href="{% url 'journal_edit' journal.id %}" class="btn-edit">
+                        Chỉnh sửa
+                    </a>
+
+                    <a href="{% url 'journal_delete' journal.id %}" class="btn-delete">
+                        Xóa
+                    </a>
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="empty-message">
+                Chưa có nhật ký học tập nào.
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

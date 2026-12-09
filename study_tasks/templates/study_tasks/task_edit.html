@@ -1,0 +1,185 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Sửa công việc - StudyFlow
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-container {
+        max-width: 700px;
+        margin: 20px auto;
+    }
+
+    .edit-header {
+        margin-bottom: 22px;
+    }
+
+    .edit-header h1 {
+        color: #1e40af;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+
+    .edit-header p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .back-button {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .back-button:hover {
+        text-decoration: underline;
+    }
+
+    .form-card {
+        background-color: white;
+        padding: 28px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-card p {
+        margin-bottom: 16px;
+    }
+
+    .form-card label {
+        display: block;
+        margin-bottom: 7px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 7px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-card textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+        margin: 5px 0 0 18px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .save-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 11px 20px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .save-button {
+        background-color: #2563eb;
+        color: white;
+    }
+
+    .save-button:hover {
+        background-color: #1d4ed8;
+    }
+
+    .cancel-button {
+        background-color: #e2e8f0;
+        color: #475569;
+    }
+
+    .cancel-button:hover {
+        background-color: #cbd5e1;
+    }
+
+    @media (max-width: 600px) {
+        .edit-header h1 {
+            font-size: 23px;
+        }
+
+        .form-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="edit-container">
+
+    <div class="edit-header">
+        <h1>Chỉnh sửa công việc</h1>
+
+        <p>
+            Cập nhật thông tin công việc học tập. Trạng thái sẽ được StudyFlow tự động quản lý.
+        </p>
+    </div>
+
+    <a href="{% url 'task_list' %}" class="back-button">
+        ← Quay lại danh sách công việc
+    </a>
+
+    <div class="form-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="form-actions">
+
+                <button type="submit" class="save-button">
+                    Lưu thay đổi
+                </button>
+
+                <a href="{% url 'task_list' %}" class="cancel-button">
+                    Hủy
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

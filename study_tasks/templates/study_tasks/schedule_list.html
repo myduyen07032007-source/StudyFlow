@@ -1,0 +1,342 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Lịch học - StudyFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .schedule-container {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .schedule-header {
+        margin-bottom: 25px;
+    }
+
+    .schedule-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+    }
+
+    .schedule-card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        margin-bottom: 25px;
+    }
+
+    .schedule-card h2 {
+        color: #1e3a8a;
+        font-size: 20px;
+        margin-bottom: 18px;
+    }
+
+    .session-item {
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 9px;
+        margin-bottom: 14px;
+    }
+
+    .session-title {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 7px;
+    }
+
+    .session-info {
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .session-time {
+        color: #1d4ed8;
+        font-weight: 700;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .proposed {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .confirmed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .completed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .btn {
+        display: inline-block;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 7px;
+        color: white;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+    }
+
+    .btn-success {
+        background: #16a34a;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-success:hover {
+        background: #15803d;
+    }
+
+    .schedule-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .feedback-form {
+        margin-top: 16px;
+        padding: 16px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .feedback-form label {
+        display: block;
+        font-weight: 600;
+        margin: 12px 0 7px;
+    }
+
+    .feedback-form select,
+    .feedback-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 7px;
+        font: inherit;
+    }
+
+    .feedback-form button {
+        margin-top: 12px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 15px;
+        color: #6b7280;
+        line-height: 1.8;
+    }
+
+    .schedule-note {
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        line-height: 1.7;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="schedule-container">
+
+    <div class="schedule-header">
+        <h1>Lịch học của tôi</h1>
+        <p>
+            Theo dõi lịch học, xác nhận lịch đề xuất và đánh giá
+            kết quả sau mỗi buổi học.
+        </p>
+    </div>
+
+    <div class="schedule-card">
+        <h2>Quản lý lịch học</h2>
+
+        <div class="schedule-note">
+            Lịch đề xuất cần được bạn xác nhận trước khi trở thành
+            lịch học chính thức.
+        </div>
+
+        <div class="schedule-actions">
+            <form method="POST" action="{% url 'generate_schedule' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Tự động xếp lịch học
+                </button>
+            </form>
+
+            <a href="{% url 'availability_list' %}" class="btn btn-secondary">
+                Thiết lập thời gian rảnh
+            </a>
+        </div>
+    </div>
+
+    <div class="schedule-card">
+        <h2>Lịch đề xuất chờ xác nhận</h2>
+
+        {% if proposed_sessions %}
+            {% for session in proposed_sessions %}
+                <div class="session-item">
+                    <div class="session-title">
+                        Buổi {{ session.session_number }} -
+                        {{ session.task.title }}
+                    </div>
+
+                    <div class="session-info">
+                        Môn học: {{ session.subject.name }}<br>
+                        Ngày học: {{ session.study_date|date:"d/m/Y" }}<br>
+                        Thời gian:
+                        <span class="session-time">
+                            {{ session.start_time|time:"H:i" }} -
+                            {{ session.end_time|time:"H:i" }}
+                        </span><br>
+                        Thời lượng: {{ session.duration }} phút
+                    </div>
+
+                    <span class="status-label proposed">
+                        Chờ xác nhận
+                    </span>
+                </div>
+            {% endfor %}
+
+            <form
+                method="POST"
+                action="{% url 'confirm_schedule' %}"
+                onsubmit="return confirm('Bạn có chắc muốn xác nhận toàn bộ lịch học?');"
+            >
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    Xác nhận toàn bộ lịch học
+                </button>
+            </form>
+        {% else %}
+            <div class="empty-state">
+                Chưa có lịch đề xuất chờ xác nhận.
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="schedule-card">
+        <h2>Lịch học chính thức</h2>
+
+        {% if confirmed_sessions %}
+            {% for session in confirmed_sessions %}
+                <div class="session-item">
+                    <div class="session-title">
+                        Buổi {{ session.session_number }} -
+                        {{ session.task.title }}
+                    </div>
+
+                    <div class="session-info">
+                        Môn học: {{ session.subject.name }}<br>
+                        Ngày học: {{ session.study_date|date:"d/m/Y" }}<br>
+                        Thời gian:
+                        <span class="session-time">
+                            {{ session.start_time|time:"H:i" }} -
+                            {{ session.end_time|time:"H:i" }}
+                        </span><br>
+                        Thời lượng: {{ session.duration }} phút
+                    </div>
+
+                    {% if session.status == 'completed' %}
+                        <span class="status-label completed">
+                            Đã hoàn thành
+                        </span>
+
+                        <p>
+                            Mức độ hiểu bài:
+                            <strong>{{ session.understanding_rating }}/5</strong>
+                        </p>
+
+                        {% if session.notes %}
+                            <p>Ghi chú: {{ session.notes }}</p>
+                        {% endif %}
+
+                    {% else %}
+                        <span class="status-label confirmed">
+                            Đã xác nhận
+                        </span>
+
+                        <form
+                            method="POST"
+                            action="{% url 'complete_session' session.id %}"
+                            class="feedback-form"
+                        >
+                            {% csrf_token %}
+
+                            <strong>Đánh giá sau buổi học</strong>
+
+                            <label for="rating-{{ session.id }}">
+                                Mức độ hiểu bài
+                            </label>
+
+                            <select
+                                id="rating-{{ session.id }}"
+                                name="understanding_rating"
+                                required
+                            >
+                                <option value="">-- Chọn mức độ --</option>
+                                <option value="1">1 - Chưa hiểu bài</option>
+                                <option value="2">2 - Hiểu rất ít</option>
+                                <option value="3">3 - Hiểu một phần</option>
+                                <option value="4">4 - Hiểu khá tốt</option>
+                                <option value="5">5 - Đã hiểu bài</option>
+                            </select>
+
+                            <label for="notes-{{ session.id }}">
+                                Ghi chú sau buổi học
+                            </label>
+
+                            <textarea
+                                id="notes-{{ session.id }}"
+                                name="notes"
+                                rows="3"
+                                placeholder="Ghi lại nội dung đã học hoặc phần còn khó hiểu..."
+                            ></textarea>
+
+                            <button type="submit" class="btn btn-success">
+                                Hoàn thành buổi học
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                Bạn chưa có lịch học chính thức.
+            </div>
+        {% endif %}
+    </div>
+
+    <a href="{% url 'task_list' %}" class="btn btn-secondary">
+        ← Quay lại công việc học tập
+    </a>
+
+</div>
+{% endblock %}

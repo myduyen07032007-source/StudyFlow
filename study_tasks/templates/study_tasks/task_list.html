@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Kế hoạch học tập - StudyFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .task-container { max-width: 1050px; margin: 0 auto; }
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { color: #1e40af; font-size: 28px; margin-bottom: 8px; }
+    .page-header p { color: #64748b; line-height: 1.7; }
+    .panel {
+        background: #fff; padding: 23px; margin-bottom: 22px;
+        border-radius: 12px; border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .section-title { color: #1e293b; font-size: 19px; margin-bottom: 17px; }
+    .task-form p { margin-bottom: 14px; }
+    .task-form label { display: block; margin-bottom: 7px; color: #475569; font-weight: 600; }
+    .task-form input, .task-form select, .task-form textarea {
+        width: 100%; box-sizing: border-box; padding: 11px 12px;
+        border: 1px solid #dbe1ea; border-radius: 7px; font-size: 14px;
+    }
+    .task-form textarea { min-height: 85px; resize: vertical; }
+    .helptext { display: block; color: #64748b; font-size: 12px; margin-top: 5px; }
+    .errorlist { color: #dc2626; font-size: 13px; margin: 5px 0 0 18px; }
+    .primary-btn, .action-btn {
+        display: inline-block; border: 0; border-radius: 7px;
+        padding: 10px 16px; color: #fff; font-weight: 600;
+        font-size: 13px; text-decoration: none; cursor: pointer;
+    }
+    .primary-btn { background: #2563eb; }
+    .edit-btn { background: #d97706; }
+    .delete-btn { background: #dc2626; }
+    .subject-panel { border-left: 4px solid #2563eb; }
+    .subject-panel h3 { color: #1e40af; font-size: 19px; margin-bottom: 15px; }
+    .task-row, .session-row {
+        border: 1px solid #e5e7eb; background: #f8fafc;
+        border-radius: 9px; padding: 15px; margin-bottom: 12px;
+    }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-title { color: #1f2937; font-weight: 700; margin-bottom: 6px; }
+    .muted { color: #64748b; font-size: 13px; line-height: 1.8; }
+    .pill { display: inline-block; border-radius: 20px; padding: 4px 9px; font-size: 12px; font-weight: 600; }
+    .not-started { background: #e2e8f0; color: #475569; }
+    .in-progress { background: #fef3c7; color: #92400e; }
+    .completed { background: #dcfce7; color: #166534; }
+    .pending { background: #e0f2fe; color: #075985; }
+    .proposed { background: #fef3c7; color: #92400e; }
+    .confirmed { background: #dcfce7; color: #166534; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .empty { text-align: center; color: #64748b; padding: 25px; }
+    .priority-high { color: #dc2626; font-weight: 700; }
+    .priority-medium { color: #b45309; font-weight: 700; }
+    .priority-low { color: #15803d; font-weight: 700; }
+    @media (max-width: 600px) {
+        .panel { padding: 17px; }
+        .page-header h1 { font-size: 23px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="task-container">
+    <div class="page-header">
+        <h1>Kế hoạch học tập</h1>
+        <p>
+            Tạo công việc theo từng môn học. StudyFlow tự chia thời lượng
+            thành các buổi học và tự cập nhật trạng thái theo tiến độ thực tế.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2 class="section-title">Thêm công việc học tập</h2>
+        <form method="POST" class="task-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="primary-btn">+ Thêm công việc</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2 class="section-title">Danh sách công việc</h2>
+        {% if tasks %}
+            {% for task in tasks %}
+                <div class="task-row">
+                    <div class="row-top">
+                        <div class="row-title">{{ task.title }}</div>
+                        {% if task.status == 'not_started' %}
+                            <span class="pill not-started">Chưa bắt đầu</span>
+                        {% elif task.status == 'in_progress' %}
+                            <span class="pill in-progress">Đang học</span>
+                        {% else %}
+                            <span class="pill completed">Hoàn thành</span>
+                        {% endif %}
+                    </div>
+                    <div class="muted">
+                        Môn học: {{ task.subject.name }}<br>
+                        Thời lượng dự kiến:
+                        {% if task.estimated_duration %}{{ task.estimated_duration }} phút{% else %}Chưa nhập{% endif %}<br>
+                        Ưu tiên:
+                        <span class="priority-{{ task.priority }}">{{ task.get_priority_display }}</span><br>
+                        Hạn hoàn thành:
+                        {% if task.due_date %}{{ task.due_date|date:"d/m/Y" }}{% else %}Chưa thiết lập{% endif %}
+                    </div>
+                    <div class="actions">
+                        <a class="action-btn edit-btn" href="{% url 'task_edit' task.id %}">Chỉnh sửa</a>
+                        <a class="action-btn delete-btn" href="{% url 'task_delete' task.id %}">Xóa</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">Bạn chưa tạo công việc học tập nào.</div>
+        {% endif %}
+    </div>
+
+    <h2 class="section-title">Các buổi học theo môn</h2>
+    {% if subjects %}
+        {% for subject in subjects %}
+            <div class="panel subject-panel">
+                <h3>{{ subject.name }}</h3>
+                {% if subject.user_sessions %}
+                    {% for session in subject.user_sessions %}
+                        <div class="session-row">
+                            <div class="row-top">
+                                <span class="row-title">
+                                    Buổi {{ session.session_number }} - {{ session.task.title }}
+                                </span>
+                                {% if session.status == 'completed' %}
+                                    <span class="pill completed">Hoàn thành</span>
+                                {% else %}
+                                    <span class="pill pending">Chưa hoàn thành</span>
+                                {% endif %}
+                            </div>
+                            <div class="muted">
+                                Thời lượng: {{ session.duration }} phút<br>
+                                Ưu tiên:
+                                <span class="priority-{{ session.task.priority }}">
+                                    {{ session.task.get_priority_display }}
+                                </span><br>
+                                Trạng thái lịch:
+                                {% if session.schedule_status == 'confirmed' %}
+                                    <span class="pill confirmed">Đã xác nhận</span>
+                                {% elif session.schedule_status == 'proposed' %}
+                                    <span class="pill proposed">Chờ xác nhận</span>
+                                {% else %}
+                                    <span class="pill pending">Chưa xếp lịch</span>
+                                {% endif %}<br>
+                                Ngày học:
+                                {% if session.study_date %}{{ session.study_date|date:"d/m/Y" }}{% else %}Chưa xếp lịch{% endif %}
+                                {% if session.start_time and session.end_time %}
+                                    <br>Thời gian: {{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}
+                                {% endif %}
+                                {% if session.understanding_rating %}
+                                    <br>Mức độ hiểu bài: {{ session.understanding_rating }}/5
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty">
+                        Môn học này chưa có buổi học. Hãy thêm công việc có thời lượng dự kiến.
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="panel empty">
+            Bạn chưa có môn học nào. Hãy tạo môn học trước khi lập kế hoạch học tập.
+            <p><a href="{% url 'subject_list' %}">Đi đến quản lý môn học</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

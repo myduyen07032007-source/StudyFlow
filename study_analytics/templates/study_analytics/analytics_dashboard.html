@@ -1,0 +1,513 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Phân tích học tập - StudyFlow
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .analytics-container {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .analytics-header {
+        margin-bottom: 25px;
+    }
+
+    .analytics-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+        margin-bottom: 9px;
+    }
+
+    .analytics-header p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .summary-card {
+        background: white;
+        padding: 23px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .summary-card h3 {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 14px;
+    }
+
+    .summary-number {
+        color: #2563eb;
+        font-size: 27px;
+        font-weight: bold;
+    }
+
+    .summary-description {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .analytics-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        margin-bottom: 22px;
+    }
+
+    .analytics-card h2 {
+        color: #1e293b;
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .section-description {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .weekly-chart {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 12px;
+        align-items: end;
+        min-height: 220px;
+        padding-top: 15px;
+    }
+
+    .chart-column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 0;
+        height: 200px;
+    }
+
+    .chart-value {
+        color: #475569;
+        font-size: 11px;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .chart-track {
+        width: 100%;
+        max-width: 55px;
+        height: 145px;
+        background: #eff6ff;
+        border-radius: 7px 7px 0 0;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+    }
+
+    .chart-bar {
+        width: 100%;
+        height: var(--bar-height, 0%);
+        background: linear-gradient(180deg, #60a5fa, #2563eb);
+        border-radius: 7px 7px 0 0;
+    }
+
+    .chart-date {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .understanding-item {
+        margin-top: 20px;
+    }
+
+    .understanding-info {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .understanding-info strong {
+        color: #1e293b;
+    }
+
+    .understanding-track {
+        height: 11px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .understanding-bar {
+        width: var(--bar-width, 0%);
+        height: 100%;
+        border-radius: 20px;
+    }
+
+    .understanding-bar.low {
+        background: #ef4444;
+    }
+
+    .understanding-bar.medium {
+        background: #f59e0b;
+    }
+
+    .understanding-bar.high {
+        background: #16a34a;
+    }
+
+    .subject-row {
+        margin-top: 20px;
+    }
+
+    .subject-info {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #475569;
+    }
+
+    .subject-info strong {
+        color: #1e293b;
+    }
+
+    .subject-track {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .subject-bar {
+        width: var(--bar-width, 0%);
+        height: 100%;
+        background: linear-gradient(90deg, #0d9488, #2dd4bf);
+        border-radius: 20px;
+    }
+
+    .subject-detail {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .feedback-card {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 23px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+    }
+
+    .feedback-card h2 {
+        color: #1e40af;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .feedback-card p {
+        color: #475569;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .empty-state {
+        padding: 25px 15px;
+        text-align: center;
+        color: #64748b;
+        background: #f8fafc;
+        border-radius: 8px;
+        line-height: 1.7;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .action-links a {
+        display: inline-block;
+        padding: 11px 17px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: white;
+        background: #2563eb;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .action-links a:hover {
+        background: #1d4ed8;
+    }
+
+    .action-links .journal-link {
+        background: #0891b2;
+    }
+
+    .action-links .journal-link:hover {
+        background: #0e7490;
+    }
+
+    @media (max-width: 700px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-header h1 {
+            font-size: 24px;
+        }
+
+        .analytics-card {
+            padding: 18px;
+        }
+
+        .weekly-chart {
+            gap: 5px;
+        }
+
+        .chart-value {
+            font-size: 10px;
+        }
+
+        .chart-date {
+            font-size: 10px;
+        }
+
+        .subject-info,
+        .understanding-info {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="analytics-container">
+
+    <div class="analytics-header">
+        <h1>Phân tích học tập</h1>
+
+        <p>
+            Theo dõi thời gian học, mức độ hiểu bài và thói quen học tập
+            để hiểu rõ hơn hiệu quả học tập của bạn.
+        </p>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Tổng số buổi học</h3>
+
+            <div class="summary-number">
+                {{ total_sessions }}
+            </div>
+
+            <div class="summary-description">
+                Số nhật ký đã ghi lại
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Tổng thời gian học</h3>
+
+            <div class="summary-number">
+                {{ total_hours }} giờ {{ remaining_minutes }} phút
+            </div>
+
+            <div class="summary-description">
+                Tổng thời lượng từ các buổi học
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <h3>Thời gian trung bình</h3>
+
+            <div class="summary-number">
+                {{ average_minutes }} phút
+            </div>
+
+            <div class="summary-description">
+                Trung bình mỗi buổi học
+            </div>
+        </div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <h2>Thời gian học trong 7 ngày gần nhất</h2>
+
+        <p class="section-description">
+            Thời lượng học được ghi nhận theo từng ngày (phút).
+        </p>
+
+        {% if total_sessions > 0 %}
+
+            <div class="weekly-chart">
+
+                {% for day in weekly_data %}
+
+                    <div class="chart-column">
+
+                        <div class="chart-value">
+                            {{ day.minutes }}
+                        </div>
+
+                        <div class="chart-track">
+                            <div
+                                class="chart-bar"
+                                style="--bar-height: {{ day.bar_height }}%;">
+                            </div>
+                        </div>
+
+                        <div class="chart-date">
+                            {{ day.label }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                Chưa có dữ liệu để hiển thị biểu đồ.
+                Hãy tạo nhật ký học tập đầu tiên nhé!
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="analytics-card">
+
+        <h2>Mức độ hiểu bài</h2>
+
+        <p class="section-description">
+            Thống kê kết quả tự đánh giá sau mỗi buổi học.
+        </p>
+
+        {% if total_sessions > 0 %}
+
+            {% for item in understanding_stats %}
+
+                <div class="understanding-item">
+
+                    <div class="understanding-info">
+                        <span>{{ item.label }}</span>
+
+                        <strong>
+                            {{ item.count }} buổi ({{ item.percentage }}%)
+                        </strong>
+                    </div>
+
+                    <div class="understanding-track">
+                        <div
+                            class="understanding-bar {{ item.css_class }}"
+                            style="--bar-width: {{ item.percentage }}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                Chưa có dữ liệu tự đánh giá.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="analytics-card">
+
+        <h2>Thời gian học theo môn</h2>
+
+        <p class="section-description">
+            So sánh thời gian bạn đã dành cho từng môn học.
+        </p>
+
+        {% for subject in subject_stats %}
+
+            <div class="subject-row">
+
+                <div class="subject-info">
+                    <strong>{{ subject.name }}</strong>
+
+                    <span>
+                        {{ subject.hours }} giờ
+                    </span>
+                </div>
+
+                <div class="subject-track">
+                    <div
+                        class="subject-bar"
+                        style="--bar-width: {{ subject.bar_width }}%;">
+                    </div>
+                </div>
+
+                <div class="subject-detail">
+                    {{ subject.sessions }} buổi học ·
+                    {{ subject.minutes }} phút
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                Chưa có dữ liệu môn học để thống kê.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="feedback-card">
+
+        <h2>Nhận xét quá trình học tập</h2>
+
+        <p>{{ feedback }}</p>
+
+    </div>
+
+    <div class="action-links">
+
+        <a href="{% url 'journal_list' %}" class="journal-link">
+            Ghi nhật ký học tập
+        </a>
+
+        <a href="{% url 'dashboard' %}">
+            Quay lại Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

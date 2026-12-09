@@ -1,0 +1,373 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+StudyFlow - Dashboard
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header {
+        margin-bottom: 28px;
+    }
+
+    .dashboard-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .welcome {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .section-title {
+        color: #1e293b;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 28px 0 16px;
+    }
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.07);
+    }
+
+    .card h3 {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .number {
+        font-size: 34px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .subject-card { border-left: 4px solid #2563eb; }
+    .task-card { border-left: 4px solid #0d9488; }
+    .not-started-card { border-left: 4px solid #94a3b8; }
+    .in-progress-card { border-left: 4px solid #f59e0b; }
+    .completed-card { border-left: 4px solid #16a34a; }
+    .note-card { border-left: 4px solid #9333ea; }
+    .journal-card { border-left: 4px solid #0891b2; }
+    .time-card { border-left: 4px solid #ea580c; }
+
+    .task-card .number { color: #0d9488; }
+    .not-started-card .number { color: #64748b; }
+    .in-progress-card .number { color: #d97706; }
+    .completed-card .number { color: #16a34a; }
+    .note-card .number { color: #9333ea; }
+    .journal-card .number { color: #0891b2; }
+
+    .time-card .number {
+        color: #ea580c;
+        font-size: 26px;
+    }
+
+    .progress-card {
+        background: white;
+        padding: 24px;
+        margin-top: 24px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .progress-card h2 {
+        color: #1e293b;
+        font-size: 18px;
+        margin-bottom: 18px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 16px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #16a34a, #4ade80);
+        border-radius: 20px;
+        transition: width 0.6s ease;
+    }
+
+    .progress-text {
+        margin-top: 12px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    .navigation a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        text-align: center;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .navigation a:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+    }
+
+    .navigation .task-link { background: #0d9488; }
+    .navigation .task-link:hover { background: #0f766e; }
+
+    .navigation .note-link { background: #9333ea; }
+    .navigation .note-link:hover { background: #7e22ce; }
+
+    .navigation .journal-link { background: #0891b2; }
+    .navigation .journal-link:hover { background: #0e7490; }
+
+    .navigation .schedule-link { background: #7c3aed; }
+    .navigation .schedule-link:hover { background: #6d28d9; }
+
+    .navigation .availability-link { background: #475569; }
+    .navigation .availability-link:hover { background: #334155; }
+
+    @media (max-width: 650px) {
+        .dashboard {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-header h1 {
+            font-size: 23px;
+        }
+
+        .navigation {
+            grid-template-columns: 1fr;
+        }
+
+        .card,
+        .progress-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <div class="dashboard-header">
+        <h1>Tổng quan học tập</h1>
+
+        <p class="welcome">
+            Chào mừng
+            {{ request.user.email|default:request.user.username }}
+            đến với StudyFlow! Theo dõi tiến độ và quản lý kế hoạch
+            học tập của bạn tại đây.
+        </p>
+    </div>
+
+    <h2 class="section-title">Thống kê học tập</h2>
+
+    <div class="dashboard">
+
+        <div class="card subject-card">
+            <h3>Tổng số môn học</h3>
+            <div class="number">{{ total_subjects|default:0 }}</div>
+        </div>
+
+        <div class="card task-card">
+            <h3>Tổng công việc</h3>
+            <div class="number">{{ total_tasks|default:0 }}</div>
+        </div>
+
+        <div class="card not-started-card">
+            <h3>Chưa bắt đầu</h3>
+            <div class="number">{{ not_started|default:0 }}</div>
+        </div>
+
+        <div class="card in-progress-card">
+            <h3>Đang học</h3>
+            <div class="number">{{ in_progress|default:0 }}</div>
+        </div>
+
+        <div class="card completed-card">
+            <h3>Đã hoàn thành</h3>
+            <div class="number">{{ completed|default:0 }}</div>
+        </div>
+
+        <div class="card note-card">
+            <h3>Tổng số ghi chú</h3>
+            <div class="number">{{ total_notes|default:0 }}</div>
+        </div>
+
+        <div class="card journal-card">
+            <h3>Số buổi đã ghi nhật ký</h3>
+            <div class="number">{{ total_journals|default:0 }}</div>
+        </div>
+
+        <div class="card time-card">
+            <h3>Tổng thời gian học</h3>
+            <div class="number">
+                {{ total_study_hours|default:0 }} giờ
+                {{ remaining_study_minutes|default:0 }} phút
+            </div>
+        </div>
+
+    </div>
+
+    <div class="progress-card">
+        <h2>Tiến độ hoàn thành công việc</h2>
+
+        <div class="progress-bar">
+            <div
+                class="progress"
+                data-progress="{{ progress|default:0|floatformat:1 }}">
+            </div>
+        </div>
+
+        <p class="progress-text">
+            Đã hoàn thành: {{ progress|default:0|floatformat:1 }}%
+        </p>
+    </div>
+
+    <h2 class="section-title">Thống kê buổi học</h2>
+
+    <div class="dashboard">
+
+        <div class="card subject-card">
+            <h3>Tổng số buổi học</h3>
+            <div class="number">{{ total_sessions|default:0 }}</div>
+        </div>
+
+        <div class="card completed-card">
+            <h3>Buổi học đã hoàn thành</h3>
+            <div class="number">{{ completed_sessions|default:0 }}</div>
+        </div>
+
+        <div class="card in-progress-card">
+            <h3>Buổi học đang thực hiện</h3>
+            <div class="number">{{ in_progress_sessions|default:0 }}</div>
+        </div>
+
+        <div class="card not-started-card">
+            <h3>Buổi học chưa hoàn thành</h3>
+            <div class="number">{{ pending_sessions|default:0 }}</div>
+        </div>
+
+        <div class="card note-card">
+            <h3>Lịch đang chờ xác nhận</h3>
+            <div class="number">{{ proposed_sessions|default:0 }}</div>
+        </div>
+
+        <div class="card time-card">
+            <h3>Buổi học chưa được xếp lịch</h3>
+            <div class="number">{{ unscheduled_sessions|default:0 }}</div>
+        </div>
+
+    </div>
+
+    <div class="progress-card">
+        <h2>Tiến độ hoàn thành buổi học</h2>
+
+        <div class="progress-bar">
+            <div
+                class="progress session-progress"
+                data-progress="{{ session_progress|default:0|floatformat:1 }}">
+            </div>
+        </div>
+
+        <p class="progress-text">
+            Đã hoàn thành:
+            {{ completed_sessions|default:0 }}/{{ total_sessions|default:0 }}
+            buổi ({{ session_progress|default:0|floatformat:1 }}%)
+        </p>
+    </div>
+
+    <h2 class="section-title">Truy cập nhanh</h2>
+
+    <div class="navigation">
+
+        <a href="{% url 'subject_list' %}">
+            Quản lý môn học
+        </a>
+
+        <a href="{% url 'task_list' %}" class="task-link">
+            Quản lý công việc
+        </a>
+
+        <a href="{% url 'schedule_list' %}" class="schedule-link">
+            Xem lịch học
+        </a>
+
+        <a href="{% url 'availability_list' %}" class="availability-link">
+            Thiết lập thời gian rảnh
+        </a>
+
+        <a href="{% url 'note_list' %}" class="note-link">
+            Quản lý ghi chú
+        </a>
+
+        <a href="{% url 'journal_list' %}" class="journal-link">
+            Nhật ký học tập
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.progress').forEach(function (bar) {
+            let progress = parseFloat(
+                bar.getAttribute('data-progress')
+            );
+
+            if (!Number.isFinite(progress)) {
+                progress = 0;
+            }
+
+            progress = Math.min(100, Math.max(0, progress));
+            bar.style.width = progress + '%';
+        });
+    });
+</script>
+{% endblock %}

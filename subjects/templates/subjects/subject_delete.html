@@ -1,0 +1,145 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Xóa môn học - StudyFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 520px;
+        margin: 60px auto;
+        padding: 35px 30px;
+        background: #fff;
+        border: 1px solid #fee2e2;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .warning-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 50%;
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .delete-container h1 {
+        color: #dc2626;
+        font-size: 25px;
+        margin-bottom: 18px;
+    }
+
+    .delete-container p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 12px;
+    }
+
+    .subject-name {
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .warning-text {
+        color: #dc2626 !important;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .confirm-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 11px 20px;
+        border: none;
+        border-radius: 7px;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .confirm-button {
+        background: #dc2626;
+    }
+
+    .confirm-button:hover {
+        background: #b91c1c;
+    }
+
+    .cancel-button {
+        background: #64748b;
+    }
+
+    .cancel-button:hover {
+        background: #475569;
+    }
+
+    @media (max-width: 500px) {
+        .delete-container {
+            padding: 25px 18px;
+            margin: 25px auto;
+        }
+
+        .delete-container h1 {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+
+    <div class="warning-icon">
+        !
+    </div>
+
+    <h1>Xóa môn học</h1>
+
+    <p>
+        Bạn có chắc chắn muốn xóa môn học
+        <span class="subject-name">{{ subject.name }}</span>
+        không?
+    </p>
+
+    <p class="warning-text">
+        Lưu ý: Thao tác này không thể hoàn tác.
+        Các công việc và dữ liệu liên quan đến môn học cũng có thể bị xóa.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="delete-actions">
+
+            <button type="submit" class="confirm-button">
+                Xác nhận xóa
+            </button>
+
+            <a href="{% url 'subject_list' %}" class="cancel-button">
+                Hủy
+            </a>
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}

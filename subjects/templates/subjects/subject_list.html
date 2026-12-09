@@ -1,0 +1,421 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Môn học - StudyFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .subject-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .form-box, .subject-card, .empty-state {
+        background: #fff;
+        padding: 24px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+        color: #1e293b;
+        font-size: 19px;
+        margin-bottom: 18px;
+    }
+
+    .form-box p {
+        margin-bottom: 15px;
+    }
+
+    .form-box label {
+        display: block;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .form-box input,
+    .form-box textarea,
+    .form-box select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 7px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-box input:focus,
+    .form-box textarea:focus,
+    .form-box select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-box textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 18px;
+    }
+
+    .form-note {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: -5px 0 18px;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+        margin: 5px 0 0 18px;
+    }
+
+    .primary-button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .primary-button:hover {
+        background: #1d4ed8;
+    }
+
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 28px 0 18px;
+    }
+
+    .list-header h2 {
+        color: #1e293b;
+        font-size: 20px;
+    }
+
+    .subject-count {
+        background: #eff6ff;
+        color: #2563eb;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .subject-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .subject-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.07);
+    }
+
+    .subject-card h3 {
+        color: #1e40af;
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .subject-description {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .subject-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .info-item {
+        background: #f8fafc;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .info-label {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .subject-date {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .subject-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .action-button {
+        display: inline-block;
+        color: white;
+        padding: 9px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+
+    .action-button:hover {
+        opacity: 0.85;
+    }
+
+    .edit-button {
+        background: #f59e0b;
+    }
+
+    .delete-button {
+        background: #ef4444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .empty-state h3 {
+        color: #475569;
+        font-size: 17px;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+        .page-header h1 {
+            font-size: 23px;
+        }
+
+        .form-box, .subject-card {
+            padding: 18px;
+        }
+
+        .list-header {
+            align-items: flex-start;
+        }
+
+        .form-grid,
+        .subject-info {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="subject-container">
+
+    <div class="page-header">
+        <h1>Quản lý môn học</h1>
+        <p>
+            Xin chào {{ request.user.email|default:request.user.username }}!
+            Hãy tạo môn học và thiết lập kế hoạch học tập của bạn.
+        </p>
+    </div>
+
+    <div class="form-box">
+        <h2 class="section-title">Thêm môn học mới</h2>
+
+        <p class="form-note">
+            Thiết lập thời gian và mục tiêu học tập cho môn học.
+            Sau đó bạn sẽ nhập danh sách công việc cần hoàn thành.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>
+                {{ form.name.label_tag }}
+                {{ form.name }}
+                {{ form.name.errors }}
+            </p>
+
+            <p>
+                {{ form.description.label_tag }}
+                {{ form.description }}
+                {{ form.description.errors }}
+            </p>
+
+            <h3 class="section-title">Mục tiêu học tập</h3>
+
+            <div class="form-grid">
+                <p>
+                    {{ form.start_date.label_tag }}
+                    {{ form.start_date }}
+                    {{ form.start_date.errors }}
+                </p>
+
+                <p>
+                    {{ form.end_date.label_tag }}
+                    {{ form.end_date }}
+                    {{ form.end_date.errors }}
+                </p>
+
+                <p>
+                    {{ form.target_sessions.label_tag }}
+                    {{ form.target_sessions }}
+                    {{ form.target_sessions.errors }}
+                </p>
+
+                <p>
+                    {{ form.session_duration.label_tag }}
+                    {{ form.session_duration }}
+                    {{ form.session_duration.errors }}
+                </p>
+            </div>
+
+            <button type="submit" class="primary-button">
+                + Thêm môn học
+            </button>
+        </form>
+    </div>
+
+    <div class="list-header">
+        <h2>Danh sách môn học</h2>
+
+        <span class="subject-count">
+            {{ subjects|length }} môn học
+        </span>
+    </div>
+
+    {% if subjects %}
+        {% for subject in subjects %}
+            <div class="subject-card">
+
+                <h3>{{ subject.name }}</h3>
+
+                <p class="subject-description">
+                    {{ subject.description|default:"Chưa có mô tả." }}
+                </p>
+
+                <div class="subject-info">
+
+                    <div class="info-item">
+                        <span class="info-label">Thời gian học</span>
+                        <span class="info-value">
+                            {% if subject.start_date %}
+                                {{ subject.start_date|date:"d/m/Y" }}
+                            {% else %}
+                                Chưa thiết lập
+                            {% endif %}
+                            -
+                            {% if subject.end_date %}
+                                {{ subject.end_date|date:"d/m/Y" }}
+                            {% else %}
+                                Chưa thiết lập
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Số buổi mục tiêu</span>
+                        <span class="info-value">
+                            {% if subject.target_sessions %}
+                                {{ subject.target_sessions }} buổi
+                            {% else %}
+                                Chưa thiết lập
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Thời lượng mỗi buổi</span>
+                        <span class="info-value">
+                            {% if subject.session_duration %}
+                                {{ subject.session_duration }} phút
+                            {% else %}
+                                Chưa thiết lập
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+                <span class="subject-date">
+                    Ngày tạo: {{ subject.created_at|date:"d/m/Y" }}
+                </span>
+
+                <div class="subject-actions">
+
+                    <a href="{% url 'subject_edit' subject.id %}"
+                       class="action-button edit-button">
+                        Chỉnh sửa
+                    </a>
+
+                    <a href="{% url 'subject_delete' subject.id %}"
+                       class="action-button delete-button">
+                        Xóa
+                    </a>
+
+                </div>
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty-state">
+            <h3>Chưa có môn học nào</h3>
+            <p>
+                Hãy thêm môn học đầu tiên bằng biểu mẫu phía trên nhé!
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

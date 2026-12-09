@@ -1,0 +1,118 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Chỉnh sửa ghi chú - StudyFlow{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-container {
+        max-width: 800px;
+        margin: 35px auto;
+    }
+
+    .edit-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .edit-card h2 {
+        color: #263238;
+        margin-top: 0;
+    }
+
+    .edit-card input,
+    .edit-card textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    .edit-card textarea {
+        resize: vertical;
+    }
+
+    .edit-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-save,
+    .btn-back {
+        padding: 11px 20px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-save {
+        background: #1976d2;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: #125ca1;
+    }
+
+    .btn-back {
+        background: #e9ecef;
+        color: #444;
+    }
+
+    .btn-back:hover {
+        background: #d9dee3;
+    }
+
+    .errorlist {
+        color: #dc3545;
+        font-size: 13px;
+        padding-left: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .edit-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="edit-container">
+
+    <div class="edit-card">
+
+        <h2>Chỉnh sửa ghi chú</h2>
+
+        <p>Cập nhật lại nội dung ghi chú học tập của bạn.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="edit-actions">
+
+                <button type="submit" class="btn-save">
+                    Lưu thay đổi
+                </button>
+
+                <a href="{% url 'note_list' %}" class="btn-back">
+                    Quay lại
+                </a>
+
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,318 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Ghi chú học tập - StudyFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .note-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .note-header {
+        margin-bottom: 25px;
+    }
+
+    .note-header h1 {
+        color: #1e40af;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .note-header p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .note-form,
+    .note-item,
+    .empty-message {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #edf0f5;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+        color: #1e293b;
+        font-size: 19px;
+        margin-bottom: 18px;
+    }
+
+    .note-form p {
+        margin-bottom: 15px;
+    }
+
+    .note-form label {
+        display: block;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .note-form input,
+    .note-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 7px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .note-form input:focus,
+    .note-form textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .note-form textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+        margin: 5px 0 0 18px;
+    }
+
+    .primary-button,
+    .search-button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .primary-button:hover,
+    .search-button:hover {
+        background: #1d4ed8;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .search-form input {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 7px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-form input:focus {
+        border-color: #3b82f6;
+    }
+
+    .reset-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 13px;
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .reset-button:hover {
+        text-decoration: underline;
+    }
+
+    .note-item {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .note-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .note-item h3 {
+        color: #1e40af;
+        font-size: 18px;
+        margin-bottom: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .note-content {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .note-date {
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-top: 15px;
+    }
+
+    .note-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 17px;
+        padding-top: 14px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .note-actions a {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .edit-link {
+        color: #2563eb;
+    }
+
+    .delete-link {
+        color: #dc2626;
+    }
+
+    .note-actions a:hover {
+        text-decoration: underline;
+    }
+
+    .empty-message {
+        color: #64748b;
+        text-align: center;
+        padding: 35px 20px;
+        font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+        .note-header h1 {
+            font-size: 23px;
+        }
+
+        .note-form,
+        .note-item {
+            padding: 18px;
+        }
+
+        .search-form {
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex-basis: 100%;
+        }
+
+        .search-button {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="note-container">
+
+    <div class="note-header">
+        <h1>Ghi chú học tập</h1>
+        <p>
+            Lưu trữ những kiến thức quan trọng trong quá trình học tập
+            để dễ dàng tìm kiếm và xem lại khi cần.
+        </p>
+    </div>
+
+    <div class="note-form">
+        <h2 class="section-title">Thêm ghi chú mới</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="primary-button">
+                + Lưu ghi chú
+            </button>
+        </form>
+    </div>
+
+    <div class="list-header">
+        <h2>Danh sách ghi chú</h2>
+    </div>
+
+    <form method="GET" class="search-form">
+        <input
+            type="text"
+            name="keyword"
+            placeholder="Tìm kiếm theo tiêu đề hoặc nội dung..."
+            value="{{ keyword }}"
+        >
+
+        <button type="submit" class="search-button">
+            Tìm kiếm
+        </button>
+
+        <a href="{% url 'note_list' %}" class="reset-button">
+            Làm mới
+        </a>
+    </form>
+
+    {% for note in notes %}
+        <div class="note-item">
+
+            <h3>{{ note.title }}</h3>
+
+            <div class="note-content">
+                {{ note.content|linebreaks }}
+            </div>
+
+            <div class="note-date">
+                Ngày tạo: {{ note.created_at|date:"d/m/Y H:i" }}
+
+                {% if note.updated_at != note.created_at %}
+                    | Cập nhật: {{ note.updated_at|date:"d/m/Y H:i" }}
+                {% endif %}
+            </div>
+
+            <div class="note-actions">
+                <a
+                    href="{% url 'note_edit' note.id %}"
+                    class="edit-link">
+                    Chỉnh sửa
+                </a>
+
+                <a
+                    href="{% url 'note_delete' note.id %}"
+                    class="delete-link">
+                    Xóa
+                </a>
+            </div>
+
+        </div>
+    {% empty %}
+        <div class="empty-message">
+            {% if keyword %}
+                Không tìm thấy ghi chú phù hợp.
+            {% else %}
+                Bạn chưa có ghi chú nào. Hãy tạo ghi chú đầu tiên nhé!
+            {% endif %}
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}
